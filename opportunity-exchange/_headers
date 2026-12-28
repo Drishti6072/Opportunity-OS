@@ -1,0 +1,28 @@
+/*
+  CORS headers for static hosting (Netlify, Cloudflare Pages, etc.)
+  Ensures Open Agentic Web public files are readable by peer agent networks.
+*/
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Content-Type, Accept
+  Cache-Control: public, max-age=300
+
+/network/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Content-Type, Accept
+  Cache-Control: public, max-age=300
+
+/runtime/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Content-Type, Accept
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/data/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Content-Type, Accept
+  Cache-Control: public, max-age=300

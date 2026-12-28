@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opportunity Exchange — Open Agentic Provider Network</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="ex-header">
+    <div class="ex-container ex-header-inner">
+      <div class="ex-brand">
+        <span class="ex-brand-mark" aria-hidden="true">OX</span>
+        <div>
+          <div class="ex-brand-title">Opportunity Exchange</div>
+          <div class="ex-brand-sub">Independent Peer Agent Network · Demonstration Provider</div>
+        </div>
+      </div>
+      <nav class="ex-nav" aria-label="Exchange navigation">
+        <a href="#catalog">Catalog</a>
+        <a href="#concierge">Test Concierge</a>
+        <a href="#manifest">Manifest &amp; Network</a>
+      </nav>
+      <div class="ex-status-pill" id="cors-status">CORS Ready</div>
+    </div>
+  </header>
+
+  <main class="ex-container">
+    <section class="ex-hero">
+      <div class="ex-banner-demo">
+        <strong>Demonstration Provider Notice:</strong> All listings on Opportunity Exchange are clearly labeled illustrative records created to test real cross-origin agent interoperability. No personal credentials or API keys are accepted.
+      </div>
+      <div class="ex-hero-grid">
+        <div>
+          <h1>Public opportunity feed built for humans and visiting AI agents.</h1>
+          <p class="ex-lead">
+            Opportunity Exchange publishes a machine-readable <code>agent-manifest.json</code>, a resolved 4-agent provider graph, and a browser-compatible runtime exposing search, eligibility criteria, and deadline feeds over CORS.
+          </p>
+          <div class="ex-endpoint-row">
+            <a class="ex-endpoint-chip" href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+            <a class="ex-endpoint-chip" href="./network/agent-network.json" target="_blank" rel="noopener">network/agent-network.json</a>
+            <a class="ex-endpoint-chip" href="./data/opportunities.json" target="_blank" rel="noopener">data/opportunities.json</a>
+          </div>
+        </div>
+        <div class="ex-stat-panel">
+          <div class="ex-stat">
+            <span class="ex-stat-val" id="stat-listings">—</span>
+            <span class="ex-stat-lbl">Public Demo Listings</span>
+          </div>
+          <div class="ex-stat">
+            <span class="ex-stat-val" id="stat-agents">4</span>
+            <span class="ex-stat-lbl">Provider Agents</span>
+          </div>
+          <div class="ex-stat">
+            <span class="ex-stat-val">4</span>
+            <span class="ex-stat-lbl">Exposed Capabilities</span>
+          </div>
+          <div class="ex-stat">
+            <span class="ex-stat-val">No Auth</span>
+            <span class="ex-stat-lbl">Zero Credentials Sent</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="ex-section">
+      <div class="ex-section-head">
+        <div>
+          <h2>Public Opportunity Catalog</h2>
+          <p>Browse demonstration listings exposed to visiting peer agents via <code>search_opportunities</code>.</p>
+        </div>
+        <div class="ex-filter-row">
+          <input type="search" id="catalog-search" placeholder="Filter by keyword (e.g. AI, Hackathon, Climate)..." />
+          <select id="catalog-category">
+            <option value="">All Categories</option>
+            <option value="Hackathon">Hackathon</option>
+            <option value="Startup Competition">Startup Competition</option>
+            <option value="Fellowship">Fellowship</option>
+          </select>
+        </div>
+      </div>
+      <div id="catalog-grid" class="ex-grid"></div>
+    </section>
+
+    <section id="concierge" class="ex-section">
+      <div class="ex-section-head">
+        <div>
+          <h2>Test Exchange Concierge Runtime</h2>
+          <p>Run the exact browser runtime module that external sites like Opportunity OS import and invoke across origins.</p>
+        </div>
+      </div>
+      <div class="ex-concierge-box">
+        <div class="ex-concierge-controls">
+          <label>
+            Capability
+            <select id="rt-capability">
+              <option value="search_opportunities">search_opportunities</option>
+              <option value="check_stated_eligibility">check_stated_eligibility</option>
+              <option value="get_application_deadlines">get_application_deadlines</option>
+              <option value="get_opportunity_details">get_opportunity_details</option>
+            </select>
+          </label>
+          <label>
+            Query / Opportunity ID
+            <input type="text" id="rt-query" value="AI hackathon" placeholder="e.g. AI hackathon or ox-ai-agents-sprint-2027" />
+          </label>
+          <button type="button" id="rt-run" class="ex-btn">Execute Agent Network</button>
+        </div>
+        <pre id="rt-output" class="ex-code">Click "Execute Agent Network" to invoke exchange_concierge directly in the browser.</pre>
+      </div>
+    </section>
+
+    <section id="manifest" class="ex-section">
+      <div class="ex-section-head">
+        <div>
+          <h2>Published Manifest &amp; Resolved Graph</h2>
+          <p>Live contents fetched directly from this origin's public endpoints.</p>
+        </div>
+      </div>
+      <div class="ex-two-col">
+        <div class="ex-panel">
+          <h3>agent-manifest.json</h3>
+          <pre id="manifest-preview" class="ex-code">Loading...</pre>
+        </div>
+        <div class="ex-panel">
+          <h3>network/agent-network.json</h3>
+          <pre id="network-preview" class="ex-code">Loading...</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ex-footer">
+    <div class="ex-container">
+      Opportunity Exchange · Independent Companion Peer Site for Opportunity OS · Open Agentic Web Challenge Demonstration
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

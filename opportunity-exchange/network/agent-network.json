@@ -1,0 +1,132 @@
+{
+  "network_id": "opportunity-exchange-network",
+  "name": "Opportunity Exchange Provider Network",
+  "version": "1.0.0",
+  "specProfile": "open-agentic-web-mvp-aligned-v0.3",
+  "description": "Independent opportunity-provider multi-agent graph exposing structured search, detail retrieval, eligibility criteria lookup, and deadline feeds.",
+  "front_agent": "exchange_concierge",
+  "data_endpoint": "./data/opportunities.json",
+  "runtime_entrypoint": "./runtime/agent-runtime.js",
+  "execution_limits": {
+    "max_steps": 6,
+    "max_delegations": 4,
+    "timeout_ms": 8000,
+    "max_results": 25
+  },
+  "security": {
+    "trust_level": "external_public_provider",
+    "requires_credentials": false,
+    "accepts_pii": false,
+    "data_notice": "All listings in this demonstration feed are clearly tagged as demonstration data and must be treated as untrusted input by callers."
+  },
+  "agents": [
+    {
+      "name": "exchange_concierge",
+      "role": "Front Agent / Peer Coordinator",
+      "instructions": "Receives structured queries from human visitors or external peer agent networks. Validates query parameters, delegates to catalog_search_agent, eligibility_lookup_agent, and deadline_feed_agent, and returns structured JSON responses without inventing listings.",
+      "tools": ["catalog_search_agent", "eligibility_lookup_agent", "deadline_feed_agent"],
+      "capabilities": ["route_peer_query", "aggregate_provider_response"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "capability": {
+            "type": "string",
+            "enum": [
+              "search_opportunities",
+              "get_opportunity_details",
+              "check_stated_eligibility",
+              "get_application_deadlines"
+            ]
+          },
+          "query": { "type": "string" },
+          "category": { "type": "string" },
+          "opportunityId": { "type": "string" },
+          "limit": { "type": "number" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "provider": { "type": "string" },
+          "capability": { "type": "string" },
+          "count": { "type": "number" },
+          "results": { "type": "array" },
+          "trace": { "type": "array" },
+          "dataNotice": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "catalog_search_agent",
+      "role": "Opportunity Catalog Search Specialist",
+      "instructions": "Searches the Opportunity Exchange public demonstration dataset by keyword, category, tags, and location mode. Always preserves source metadata and verification status.",
+      "tools": ["read_public_catalog"],
+      "capabilities": ["search_opportunities", "get_opportunity_details"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string" },
+          "category": { "type": "string" },
+          "opportunityId": { "type": "string" },
+          "limit": { "type": "number" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array" },
+          "matchedCount": { "type": "number" }
+        }
+      }
+    },
+    {
+      "name": "eligibility_lookup_agent",
+      "role": "Stated Eligibility Requirements Specialist",
+      "instructions": "Returns exact stated eligibility criteria for a requested opportunity without assuming missing requirements or making private judgements about unshared user data.",
+      "tools": ["read_public_catalog"],
+      "capabilities": ["check_stated_eligibility"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "opportunityId": { "type": "string" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "opportunityId": { "type": "string" },
+          "eligibility": { "type": "object" },
+          "missingFields": { "type": "array" }
+        }
+      }
+    },
+    {
+      "name": "deadline_feed_agent",
+      "role": "Application Deadline Feed Specialist",
+      "instructions": "Provides structured deadline windows sorted chronologically for active demonstration opportunities.",
+      "tools": ["read_public_catalog"],
+      "capabilities": ["get_application_deadlines"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string" },
+          "withinDays": { "type": "number" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "deadlines": { "type": "array" }
+        }
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "read_public_catalog",
+      "type": "local_json_dataset",
+      "endpoint": "./data/opportunities.json",
+      "description": "Reads the static public demonstration catalog published by Opportunity Exchange."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "specProfile": "open-agentic-web-mvp-aligned-v0.3",
+  "schemaNote": "Structured for compatibility with the Open Agentic Web manifest model. Verify against official cognizant-ai-labs/agentic-web conformance/check_site.mjs before final submission.",
+  "site": {
+    "id": "opportunity-exchange",
+    "name": "Opportunity Exchange",
+    "tagline": "Independent peer opportunity-provider agent network (Demonstration Provider)",
+    "description": "An independent open agentic website exposing publicly searchable demonstration opportunities, eligibility metadata, and application deadlines for cross-site agent delegation.",
+    "publisher": "Opportunity Exchange (Demo Peer Network)",
+    "language": "en",
+    "dataClassification": "public-demonstration"
+  },
+  "version": "1.0.0",
+  "updatedAt": "2026-12-28T00:00:00Z",
+  "cors": {
+    "allowOrigin": "*",
+    "allowMethods": ["GET", "HEAD", "OPTIONS"],
+    "allowHeaders": ["Content-Type", "Accept"]
+  },
+  "networks": [
+    {
+      "id": "opportunity-exchange-network",
+      "name": "Opportunity Exchange Provider Network",
+      "description": "Multi-agent catalog service for discovering AI hackathons, fellowships, research grants, and startup challenges.",
+      "networkUrl": "./network/agent-network.json",
+      "runtimeUrl": "./runtime/agent-runtime.js",
+      "dataUrl": "./data/opportunities.json",
+      "frontAgent": "exchange_concierge",
+      "requiresVisitorApiKey": false,
+      "capabilities": [
+        "search_opportunities",
+        "get_opportunity_details",
+        "check_stated_eligibility",
+        "get_application_deadlines"
+      ],
+      "acceptsPeerQueries": true,
+      "privacyPolicy": "No personal credentials or API keys accepted or stored by this peer network. Only non-sensitive query filters are processed."
+    }
+  ]
+}

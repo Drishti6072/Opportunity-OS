@@ -1,0 +1,244 @@
+{
+  "network_id": "opportunity-os-network",
+  "name": "Opportunity OS Multi-Agent Network",
+  "version": "1.0.0",
+  "specProfile": "open-agentic-web-mvp-aligned-v0.3",
+  "description": "A seven-agent browser-executed network helping students discover, verify, evaluate, rank, prepare, and track career-building opportunities with explicit user consent for external peer delegation.",
+  "front_agent": "opportunity_orchestrator",
+  "data_endpoint": "./data/demo-opportunities.json",
+  "runtime_entrypoint": "./runtime/agent-runtime.js",
+  "execution_limits": {
+    "max_steps": 12,
+    "max_delegations": 10,
+    "timeout_ms": 20000,
+    "max_peer_results": 30
+  },
+  "security": {
+    "credentials_in_network_files": false,
+    "forward_credentials_to_peers": false,
+    "require_consent_for_external_peers": true,
+    "require_approval_for_irreversible_actions": true,
+    "treat_peer_responses_as_untrusted": true
+  },
+  "external_networks": [
+    {
+      "id": "opportunity-exchange",
+      "name": "Opportunity Exchange",
+      "manifest_url": "http://localhost:4174/agent-manifest.json",
+      "consent_required": true,
+      "capabilities": [
+        "search_opportunities",
+        "get_opportunity_details",
+        "check_stated_eligibility",
+        "get_application_deadlines"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "name": "opportunity_orchestrator",
+      "role": "Front Agent / Primary Coordinator",
+      "instructions": "Understands natural-language requests, delegates to specialised internal agents, coordinates responses, resolves conflicting information, explains which agents contributed, and never claims unverified facts or runs external peers without user consent.",
+      "tools": [
+        "opportunity_scout",
+        "student_profile_agent",
+        "eligibility_agent",
+        "opportunity_strategist",
+        "application_prep_agent",
+        "deadline_progress_agent"
+      ],
+      "capabilities": ["route_user_request", "synthesize_recommendations", "resolve_conflicts"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string" },
+          "intent": { "type": "string" },
+          "targetOpportunityId": { "type": "string" }
+        },
+        "required": ["message"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "summary": { "type": "string" },
+          "agentsInvolved": { "type": "array" },
+          "recommendations": { "type": "array" },
+          "consentRequests": { "type": "array" },
+          "trace": { "type": "array" }
+        }
+      }
+    },
+    {
+      "name": "opportunity_scout",
+      "role": "Discovery Engine",
+      "instructions": "Discovers internships, hackathons, scholarships, fellowships, startup competitions, and research programmes from local public demo data and consented peer agent networks. Deduplicates records, retains source origin and last-verified date, and never invents opportunities.",
+      "tools": ["local_demo_catalog", "peer_network_loader"],
+      "capabilities": ["discover_opportunities", "deduplicate_listings", "query_peer_network"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string" },
+          "category": { "type": "string" },
+          "includePeers": { "type": "boolean" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "opportunities": { "type": "array" },
+          "sourcesQueried": { "type": "array" },
+          "duplicatesRemoved": { "type": "number" },
+          "consentRequiredFor": { "type": "array" }
+        }
+      }
+    },
+    {
+      "name": "student_profile_agent",
+      "role": "Personal Intelligence Layer",
+      "instructions": "Reads and summarizes the student's structured academic background, skills, interests, experience, projects, and career goals stored locally. Identifies skill gaps relative to target opportunities without mutating private records silently.",
+      "tools": ["local_profile_store"],
+      "capabilities": ["read_profile", "identify_skill_gaps"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "opportunities": { "type": "array" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "profileSummary": { "type": "object" },
+          "skillGaps": { "type": "array" }
+        }
+      }
+    },
+    {
+      "name": "eligibility_agent",
+      "role": "Qualification Evaluator",
+      "instructions": "Compares stated opportunity eligibility criteria against the student profile across academic level, graduation year, age, location, skills, and experience. Classifies strictly as Eligible, Possibly Eligible, Ineligible, or Insufficient Information. Never assumes missing information.",
+      "tools": ["eligibility_rule_engine"],
+      "capabilities": ["evaluate_eligibility"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "opportunity": { "type": "object" },
+          "profile": { "type": "object" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["Eligible", "Possibly Eligible", "Ineligible", "Insufficient Information"]
+          },
+          "checks": { "type": "array" },
+          "explanation": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "opportunity_strategist",
+      "role": "Recommendation & Ranking Engine",
+      "instructions": "Ranks evaluated opportunities by relevance, eligibility, learning value, career impact, and deadline urgency. Explicitly separates objective stated facts from subjective recommendations and highlights high-value overlooked options.",
+      "tools": ["scoring_matrix"],
+      "capabilities": ["rank_opportunities", "identify_hidden_gems"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "evaluatedOpportunities": { "type": "array" },
+          "profile": { "type": "object" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ranked": { "type": "array" }
+        }
+      }
+    },
+    {
+      "name": "application_prep_agent",
+      "role": "Application Assistant",
+      "instructions": "Creates tailored checklists, identifies missing documents, and drafts structured SOP/answer outlines using only verified student profile facts. Inserts explicit placeholders rather than fabricating achievements. Never submits applications without explicit user approval.",
+      "tools": ["draft_workspace_builder"],
+      "capabilities": ["prepare_application", "build_checklist", "draft_statement"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "opportunity": { "type": "object" },
+          "profile": { "type": "object" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "checklist": { "type": "array" },
+          "missingDocuments": { "type": "array" },
+          "draftOutline": { "type": "string" },
+          "requiresApprovalBeforeSubmit": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "name": "deadline_progress_agent",
+      "role": "Execution & Timeline Manager",
+      "instructions": "Tracks saved opportunities, application statuses, deadlines, and preparation milestones. Generates active-session reminders and highlights urgent deadlines.",
+      "tools": ["local_application_tracker"],
+      "capabilities": ["track_deadlines", "build_prep_timeline", "generate_reminders"],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "applications": { "type": "array" },
+          "opportunities": { "type": "array" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "urgent": { "type": "array" },
+          "upcoming": { "type": "array" },
+          "reminders": { "type": "array" }
+        }
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "local_demo_catalog",
+      "type": "local_json_dataset",
+      "endpoint": "./data/demo-opportunities.json",
+      "description": "Reads local clearly-labeled demonstration opportunities."
+    },
+    {
+      "name": "peer_network_loader",
+      "type": "external_peer_manifest",
+      "description": "Consent-gated cross-origin loader for external Open Agentic Web peer manifests, resolved network JSONs, and browser runtimes."
+    },
+    {
+      "name": "local_profile_store",
+      "type": "browser_local_storage",
+      "description": "Visitor-owned private student profile storage kept separate from public network definitions."
+    },
+    {
+      "name": "eligibility_rule_engine",
+      "type": "deterministic_evaluator",
+      "description": "Compares explicit eligibility constraints against student profile without fabricating missing attributes."
+    },
+    {
+      "name": "scoring_matrix",
+      "type": "ranking_engine",
+      "description": "Multi-factor transparent ranking separating facts from subjective guidance."
+    },
+    {
+      "name": "draft_workspace_builder",
+      "type": "template_and_llm_helper",
+      "description": "Builds application checklists and honest draft outlines requiring explicit user confirmation."
+    },
+    {
+      "name": "local_application_tracker",
+      "type": "browser_local_storage",
+      "description": "Tracks saved opportunity statuses, prep checklists, and deadlines locally."
+    }
+  ]
+}

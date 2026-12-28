@@ -1,0 +1,52 @@
+{
+  "specProfile": "open-agentic-web-mvp-aligned-v0.3",
+  "schemaNote": "Structured for compatibility with the Open Agentic Web manifest model. Verify against official cognizant-ai-labs/agentic-web conformance/check_site.mjs before final submission.",
+  "site": {
+    "id": "opportunity-os",
+    "name": "Opportunity OS",
+    "tagline": "Never miss an opportunity that could change your future.",
+    "description": "Personal opportunity intelligence platform powered by a 7-agent browser-executed network that discovers, evaluates, ranks, and prepares applications across connected open-agentic-web providers.",
+    "publisher": "Opportunity OS Project",
+    "language": "en",
+    "dataClassification": "public-agent-definition-private-user-data-local-only"
+  },
+  "version": "1.0.0",
+  "updatedAt": "2026-12-28T00:00:00Z",
+  "cors": {
+    "allowOrigin": "*",
+    "allowMethods": ["GET", "HEAD", "OPTIONS"],
+    "allowHeaders": ["Content-Type", "Accept"]
+  },
+  "networks": [
+    {
+      "id": "opportunity-os-network",
+      "name": "Opportunity OS Multi-Agent Network",
+      "description": "Coordinates Opportunity Scout, Student Profile, Eligibility, Strategist, Application Preparation, and Deadline & Progress agents behind the Opportunity Orchestrator front agent.",
+      "networkUrl": "./network/agent-network.json",
+      "runtimeUrl": "./runtime/agent-runtime.js",
+      "dataUrl": "./data/demo-opportunities.json",
+      "frontAgent": "opportunity_orchestrator",
+      "requiresVisitorApiKey": false,
+      "optionalVisitorLlmProvider": "openai-compatible",
+      "capabilities": [
+        "discover_opportunities",
+        "evaluate_eligibility",
+        "rank_opportunities",
+        "prepare_application",
+        "track_deadlines",
+        "manage_student_profile",
+        "connect_peer_network"
+      ],
+      "externalPeers": [
+        {
+          "id": "opportunity-exchange",
+          "name": "Opportunity Exchange",
+          "manifestUrl": "http://localhost:4174/agent-manifest.json",
+          "consentRequired": true,
+          "description": "Independent opportunity-provider agent network exposing AI hackathons, fellowships, and startup challenges."
+        }
+      ],
+      "privacyPolicy": "Visitor API keys and student profile data stay strictly in the visitor's browser storage and are never included in public network files or cross-origin peer queries."
+    }
+  ]
+}
